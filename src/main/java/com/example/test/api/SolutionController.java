@@ -83,7 +83,7 @@ public class SolutionController {
             @RequestPart("file") MultipartFile file
     ){
         String folderName = "solution";
-        String imageUrl = storageService.uploadFileToS3(file, folderName);
+        String imageUrl = storageService.uploadFile(file, folderName);
         return ResponseEntity.ok(
                 ApiResponse.builder()
                         .success(true)

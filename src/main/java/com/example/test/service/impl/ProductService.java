@@ -66,7 +66,11 @@ public class ProductService implements IProductService {
 
         newProduct = productRepository.save(newProduct);
         String folderName = "products-image/" + newProduct.getId();
-        storageService.uploadFileToS3(image, folderName);
+        String imageUrl = storageService.uploadFile(image, folderName);
+        if (imageUrl != null) {
+            newProduct.setImage(imageUrl);
+            productRepository.save(newProduct);
+        }
 
         return productMapper.toProductResponse(newProduct);
     }
@@ -205,8 +209,10 @@ public class ProductService implements IProductService {
             if(prevProduct.getImage() != null){
                 storageService.deleteFile(folderName + "/" + prevProduct.getImage());
             }
-            storageService.uploadFileToS3(image, folderName);
-            postProduct.setImage(image.getOriginalFilename());
+            String imageUrl = storageService.uploadFile(image, folderName);
+            if (imageUrl != null) {
+                postProduct.setImage(imageUrl);
+            }
         }
 
         return productMapper.toProductResponse(productRepository.save(postProduct));

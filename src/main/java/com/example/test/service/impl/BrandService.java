@@ -39,7 +39,11 @@ public class BrandService implements IBrandService {
 
         Brand newBrand = brandRepository.save(brand);
         String folderName = "brand-logo/" + newBrand.getId();
-        storageService.uploadFileToS3(logo, folderName);
+        String logoUrl = storageService.uploadFile(logo, folderName);
+        if (logoUrl != null) {
+            newBrand.setLogo(logoUrl);
+            brandRepository.save(newBrand);
+        }
 
         return brandMapper.toBrandResponse(newBrand);
     }
@@ -77,8 +81,10 @@ public class BrandService implements IBrandService {
 
         if(logo != null) {
             storageService.deleteFile(folderName + "/" + prevBrand.getLogo());
-            prevBrand.setLogo(logo.getOriginalFilename());
-            storageService.uploadFileToS3(logo, folderName);
+            String logoUrl = storageService.uploadFile(logo, folderName);
+            if (logoUrl != null) {
+                prevBrand.setLogo(logoUrl);
+            }
         }
 
         return brandMapper.toBrandResponse(brandRepository.save(prevBrand));
